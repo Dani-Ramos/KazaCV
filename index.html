@@ -205,6 +205,10 @@
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer whitespace-nowrap">
+              <input type="checkbox" id="filter-only-available" onchange="renderListings()" class="rounded text-brand-600" />
+              <span>Só disponíveis</span>
+            </label>
             <button onclick="quickFilterIsland('Santiago')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 transition whitespace-nowrap">Praia (Santiago)</button>
             <button onclick="quickFilterIsland('Sal')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-brand-100 hover:text-brand-900 text-slate-700 transition whitespace-nowrap">Espargos / Sta. Maria (Sal)</button>
             <button onclick="resetFilters()" class="px-3 py-1.5 rounded-full text-xs font-medium text-rose-600 hover:bg-rose-50 transition whitespace-nowrap">Limpar Filtros</button>
@@ -214,11 +218,16 @@
 
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-display font-bold text-lg text-slate-900">
-          Imóveis Disponíveis <span id="listings-count" class="ml-1.5 text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
+          Imóveis Publicados <span id="listings-count" class="ml-1.5 text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
         </h2>
-        <button onclick="switchView('publish')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 flex items-center gap-1">
-          <i data-lucide="plus" class="w-4 h-4"></i> Publicar Imóvel
-        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="switchView('account')" class="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Gerir Meus Imóveis
+          </button>
+          <button onclick="switchView('publish')" class="text-xs font-semibold text-brand-700 hover:text-brand-900 flex items-center gap-1">
+            <i data-lucide="plus" class="w-4 h-4"></i> Publicar Imóvel
+          </button>
+        </div>
       </div>
 
       <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -235,7 +244,7 @@
             Publicar Casa ou Quarto
           </h2>
           <p class="text-sm text-slate-300 mt-1">
-            Anúncio gratuito. As fotografias são otimizadas automaticamente para carregamento rápido em dados móveis.
+            Anúncio gratuito. Depois de publicar, pode gerir, editar, marcar como alugado ou eliminar na sua conta.
           </p>
         </div>
 
@@ -640,9 +649,30 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ÁREA 5: MINHA CONTA & CONFIGURAÇÃO SUPABASE -->
+    <!-- ÁREA 5: MINHA CONTA, GESTÃO DE IMÓVEIS PUBLICADOS & ADMINISTRAÇÃO -->
     <!-- ===================================================================== -->
-    <section id="view-account" class="hidden fade-in max-w-4xl mx-auto">
+    <section id="view-account" class="hidden fade-in max-w-5xl mx-auto space-y-6">
+
+      <!-- Secção de Gestão dos Próprios Imóveis Publicados -->
+      <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/90">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+              <i data-lucide="home" class="w-5 h-5 text-brand-600"></i>
+              Meus Imóveis Publicados (<span id="my-properties-count">0</span>)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Edite informações, marque quando o imóvel já está <strong>alugado</strong> (ou reverta quando voltar a ficar livre) e elimine anúncios.
+            </p>
+          </div>
+          <button onclick="switchView('publish')" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Publicar Novo Imóvel
+          </button>
+        </div>
+
+        <div id="my-properties-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- Coluna Esquerda: Autenticação por E-mail + Código OTP & Perfil -->
@@ -735,7 +765,6 @@
               <span id="prof-verification-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Sem verificação</span>
             </div>
 
-            <!-- Indicador de estado guardado na base de dados / sessão -->
             <div id="prof-saved-banner" class="hidden mb-3 px-3 py-2 rounded-xl bg-brand-50 border border-brand-200 text-[11px] font-semibold text-brand-900 flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-700"></i>
@@ -745,7 +774,6 @@
             </div>
 
             <form onsubmit="handleProfileSave(event)" class="space-y-4">
-              <!-- Foto de Perfil com pré-visualização circular -->
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-4">
                 <div class="relative shrink-0">
                   <div id="prof-avatar-preview" class="w-16 h-16 rounded-full bg-brand-100 text-brand-800 font-display font-extrabold text-xl flex items-center justify-center overflow-hidden border-2 border-white shadow-xs">
@@ -809,7 +837,7 @@
           </div>
         </div>
 
-        <!-- Coluna Direita: Configuração Supabase (Back-end Real - Oculto na UI) -->
+        <!-- Coluna Direita: Painel Operacional & Administração -->
         <div class="lg:col-span-6 space-y-6">
           <div id="supabase-config-card" class="hidden bg-slate-900 text-white rounded-2xl p-6 shadow-sm border border-slate-800">
             <div class="flex items-center justify-between mb-3">
@@ -821,10 +849,6 @@
                 Desconectado (Modo Local)
               </span>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed mb-4">
-              Cole abaixo a <strong>Project URL</strong> e a <strong>Anon Public Key</strong> do seu projeto Supabase para ativar base de dados PostgreSQL, autenticação por e-mail com confirmação por código, armazenamento de fotografias e assinatura criptográfica HMAC-SHA256 no servidor.
-            </p>
 
             <form onsubmit="saveSupabaseConfig(event)" class="space-y-3">
               <div>
@@ -845,21 +869,8 @@
                 </button>
               </div>
             </form>
-
-            <div class="mt-5 pt-4 border-t border-slate-800">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-semibold text-slate-300">Estrutura SQL (Tabelas, RLS & HMAC)</span>
-                <button onclick="copySetupSQL()" class="text-xs font-bold text-brand-400 hover:text-brand-300 flex items-center gap-1">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Script SQL
-                </button>
-              </div>
-              <p class="text-[11px] text-slate-400">
-                Execute o ficheiro <code class="text-slate-200">supabase_setup.sql</code> no SQL Editor do Supabase antes de ligar a aplicação.
-              </p>
-            </div>
           </div>
 
-          <!-- Painel Resumo de Administração & Operação (KPIs & Denúncias) -->
           <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/90">
             <div class="flex items-center justify-between mb-4">
               <div>
@@ -949,6 +960,147 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL DE EDIÇÃO DE IMÓVEL PUBLICADO -->
+  <!-- ======================================================================= -->
+  <div id="edit-property-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col fade-in">
+      <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-display font-bold text-base flex items-center gap-2">
+            <i data-lucide="pencil" class="w-4 h-4 text-brand-400"></i>
+            Editar Informações do Imóvel
+          </h3>
+          <p id="edit-prop-code-label" class="text-[11px] font-mono text-slate-300 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeEditPropertyModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="edit-property-form" onsubmit="handleEditPropertySubmit(event)" class="overflow-y-auto p-6 space-y-4">
+        <input type="hidden" id="edit-prop-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Título do Anúncio *</label>
+          <input type="text" id="edit-prop-title" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ilha *</label>
+            <select id="edit-prop-island" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white">
+              <option value="Santiago">Santiago</option>
+              <option value="Sal">Sal</option>
+              <option value="São Vicente">São Vicente</option>
+              <option value="Boa Vista">Boa Vista</option>
+              <option value="Fogo">Fogo</option>
+              <option value="Santo Antão">Santo Antão</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Zona / Bairro *</label>
+            <input type="text" id="edit-prop-zone" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipologia *</label>
+            <select id="edit-prop-type" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white">
+              <option value="Quarto Individual">Quarto Individual</option>
+              <option value="Quarto Partilhado">Quarto Partilhado</option>
+              <option value="T0">T0</option>
+              <option value="T1">T1</option>
+              <option value="T2">T2</option>
+              <option value="T3+">T3+</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Renda Mensal (CVE) *</label>
+            <input type="number" id="edit-prop-price" required min="1000" step="500" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Caução (CVE)</label>
+            <input type="number" id="edit-prop-deposit" min="0" step="500" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Estado do Imóvel</label>
+          <select id="edit-prop-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white">
+            <option value="available">Disponível para Arrendar</option>
+            <option value="rented">Já Alugado</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Fotografias do Imóvel (até 4 fotos)</label>
+          <div id="edit-existing-photos" class="grid grid-cols-4 gap-2 mb-2"></div>
+          <label class="flex items-center justify-center gap-2 border border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-2.5 bg-slate-50 hover:bg-brand-50/40 cursor-pointer transition text-xs font-semibold text-slate-700">
+            <i data-lucide="image-plus" class="w-4 h-4 text-brand-600"></i>
+            <span>Adicionar novas fotos</span>
+            <input type="file" id="edit-photos-input" accept="image/*" multiple onchange="handleEditPhotoSelection(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-2">Comodidades & Condições</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="checkbox" value="Água/Luz incluída" class="edit-amenity rounded text-brand-600" />
+              <span class="text-xs font-medium text-slate-700">Água/Luz incluída</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="checkbox" value="Wi-Fi Fibra" class="edit-amenity rounded text-brand-600" />
+              <span class="text-xs font-medium text-slate-700">Wi-Fi Fibra</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="checkbox" value="Mobilado" class="edit-amenity rounded text-brand-600" />
+              <span class="text-xs font-medium text-slate-700">Mobilado</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="checkbox" value="WC Privado" class="edit-amenity rounded text-brand-600" />
+              <span class="text-xs font-medium text-slate-700">WC Privado</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="checkbox" value="Tanque de Água" class="edit-amenity rounded text-brand-600" />
+              <span class="text-xs font-medium text-slate-700">Tanque de Água</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+              <input type="checkbox" value="Recibo Digital" class="edit-amenity rounded text-brand-600" />
+              <span class="text-xs font-medium text-slate-700">Emite Recibo Digital</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Senhorio *</label>
+            <input type="text" id="edit-prop-landlord" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp (+238) *</label>
+            <input type="tel" id="edit-prop-phone" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição e Regras *</label>
+          <textarea id="edit-prop-desc" rows="3" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditPropertyModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" id="edit-prop-save-btn" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            Guardar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- MODAL DE DENÚNCIA DE ANÚNCIO FRAUDULENTO -->
   <!-- ======================================================================= -->
   <div id="report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1032,6 +1184,7 @@
         typology: "Quarto Individual",
         price_cve: 16500,
         deposit_cve: 16500,
+        status: "available",
         amenities: ["Água/Luz incluída", "Wi-Fi Fibra", "Mobilado", "Recibo Digital"],
         landlord_name: "Dona Maria Fortes",
         landlord_avatar: "",
@@ -1049,6 +1202,7 @@
         typology: "T1",
         price_cve: 38000,
         deposit_cve: 38000,
+        status: "available",
         amenities: ["Wi-Fi Fibra", "Mobilado", "WC Privado", "Recibo Digital"],
         landlord_name: "Carlos Alberto Tavares",
         landlord_avatar: "",
@@ -1066,6 +1220,7 @@
         typology: "T0",
         price_cve: 24000,
         deposit_cve: 20000,
+        status: "available",
         amenities: ["Água/Luz incluída", "Mobilado", "WC Privado", "Recibo Digital"],
         landlord_name: "Jorge Évora",
         landlord_avatar: "",
@@ -1083,6 +1238,7 @@
         typology: "T2",
         price_cve: 32000,
         deposit_cve: 32000,
+        status: "available",
         amenities: ["WC Privado", "Tanque de Água"],
         landlord_name: "Adilson Monteiro",
         landlord_avatar: "",
@@ -1138,8 +1294,10 @@
     let receipts = [];
     let selectedReceipt = null;
     let pendingUploadFiles = [];
-    let pendingAvatarData = null; // { blob, dataUrl, removed }
-    let pendingVerificationDoc = null; // { file, name, dataUrl }
+    let editExistingPhotos = [];
+    let editPendingUploadFiles = [];
+    let pendingAvatarData = null;
+    let pendingVerificationDoc = null;
     let deferredPWAPrompt = null;
 
     // =========================================================================
@@ -1220,6 +1378,7 @@
       populateZoneFilter();
       updatePublishZones();
       renderListings();
+      renderMyProperties();
       renderLeases();
       renderActiveReceipt();
       renderReceiptsLedger();
@@ -1312,6 +1471,7 @@
             const prof = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
             return {
               ...p,
+              status: p.status || 'available',
               landlord_name: (prof && prof.full_name) || p.landlord_name,
               landlord_avatar: (prof && prof.avatar_url) || p.landlord_avatar || '',
               is_verified_landlord: Boolean((prof && (prof.is_verified || prof.verification_status === 'verified')) || p.is_verified_landlord)
@@ -1416,6 +1576,7 @@
 
       document.getElementById(`view-${viewName}`).classList.remove('hidden');
       if (viewName === 'receipts' && subTab) switchReceiptTab(subTab);
+      if (viewName === 'account') renderMyProperties();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       lucide.createIcons();
     }
@@ -1472,6 +1633,8 @@
       populateZoneFilter();
       document.getElementById('filter-type').value = '';
       document.getElementById('filter-max-price').value = 150000;
+      const onlyAvail = document.getElementById('filter-only-available');
+      if (onlyAvail) onlyAvail.checked = false;
       updatePriceLabel();
       renderListings();
     }
@@ -1484,14 +1647,35 @@
       return `<div class="w-7 h-7 rounded-full bg-brand-100 text-brand-800 font-bold text-xs flex items-center justify-center shrink-0">${initial}</div>`;
     }
 
+    function isListingOwnedByCurrentUser(item) {
+      if (!item) return false;
+      if (currentUser && item.landlord_id) {
+        return item.landlord_id === currentUser.id;
+      }
+      if (currentUser && !item.landlord_id && item.owner_email && currentUser.email) {
+        return item.owner_email.toLowerCase() === currentUser.email.toLowerCase();
+      }
+      const prof = getSavedProfile();
+      if (!currentUser && !item.landlord_id) {
+        if (item.created_locally) return true;
+        if (prof.full_name && item.landlord_name && item.landlord_name.trim().toLowerCase() === prof.full_name.trim().toLowerCase()) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function renderListings() {
       const search = document.getElementById('filter-search').value.toLowerCase().trim();
       const island = document.getElementById('filter-island').value;
       const zone = document.getElementById('filter-zone').value;
       const type = document.getElementById('filter-type').value;
       const maxPrice = Number(document.getElementById('filter-max-price').value);
+      const onlyAvailable = Boolean(document.getElementById('filter-only-available')?.checked);
 
       const filtered = listings.filter(item => {
+        const isRented = (item.status || 'available') === 'rented';
+        if (onlyAvailable && isRented) return false;
         if (island && item.island !== island) return false;
         if (zone && !item.zone.toLowerCase().includes(zone.toLowerCase())) return false;
         if (type && item.typology !== type) return false;
@@ -1518,23 +1702,30 @@
 
       grid.innerHTML = filtered.map(item => {
         const hasPhoto = item.photos && item.photos.length > 0;
+        const isRented = (item.status || 'available') === 'rented';
+        const isMine = isListingOwnedByCurrentUser(item);
         const cleanPhone = String(item.whatsapp || '').replace(/\s+/g, '');
         const waMsg = encodeURIComponent(`Olá ${item.landlord_name}, vi o anúncio "${item.title}" (${item.zone}) no KazaCV e gostaria de mais informações.`);
 
         return `
-          <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group">
+          <article class="bg-white rounded-2xl border ${isRented ? 'border-rose-200/90 opacity-90' : 'border-slate-200/90'} shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group">
             <div>
               <div class="h-44 relative overflow-hidden bg-gradient-to-br ${item.palette || 'from-slate-800 to-brand-900'}">
-                ${hasPhoto ? `<img src="${item.photos[0]}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />` : ''}
+                ${hasPhoto ? `<img src="${item.photos[0]}" alt="${item.title}" class="w-full h-full object-cover ${isRented ? 'grayscale-[40%]' : 'group-hover:scale-105'} transition duration-300" />` : ''}
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent p-4 flex flex-col justify-between">
                   <div class="flex items-center justify-between gap-2">
                     <span class="bg-slate-900/75 backdrop-blur-xs text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1">
                       <i data-lucide="map-pin" class="w-3 h-3 text-brand-400"></i>
                       ${item.island} • ${item.zone}
                     </span>
-                    <span class="bg-white text-slate-900 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-xs">
-                      ${item.typology}
-                    </span>
+                    <div class="flex items-center gap-1.5">
+                      ${isRented
+                        ? `<span class="bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-lg shadow-xs">Alugado</span>`
+                        : `<span class="bg-brand-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg shadow-xs">Disponível</span>`}
+                      <span class="bg-white text-slate-900 text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-xs">
+                        ${item.typology}
+                      </span>
+                    </div>
                   </div>
 
                   <div class="flex items-end justify-between">
@@ -1577,9 +1768,18 @@
               </div>
 
               <div class="flex items-center gap-1.5 shrink-0">
-                <a href="https://wa.me/238${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener" class="p-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition" title="Contactar por WhatsApp">
-                  <i data-lucide="message-circle" class="w-4 h-4"></i>
-                </a>
+                ${isMine ? `
+                  <button onclick="openEditPropertyModal('${item.id}')" title="Gerir / Editar meu imóvel" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+                ${isRented ? `
+                  <span class="px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">Indisponível</span>
+                ` : `
+                  <a href="https://wa.me/238${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener" class="p-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white transition" title="Contactar por WhatsApp">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  </a>
+                `}
                 <button onclick="openPropertyModal('${item.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
                   Detalhes
                 </button>
@@ -1595,6 +1795,8 @@
       const item = listings.find(l => l.id === id);
       if (!item) return;
 
+      const isRented = (item.status || 'available') === 'rented';
+      const isMine = isListingOwnedByCurrentUser(item);
       const cleanPhone = String(item.whatsapp || '').replace(/\s+/g, '');
       const waMsg = encodeURIComponent(`Olá ${item.landlord_name}, vi o anúncio "${item.title}" (${item.zone}) no KazaCV.`);
       const photosHtml = item.photos && item.photos.length > 0
@@ -1604,9 +1806,14 @@
       document.getElementById('property-modal-body').innerHTML = `
         <div class="flex items-start justify-between gap-3 mb-3">
           <div>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg mb-1.5">
-              ${item.typology} • ${item.island} (${item.zone})
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+              <span class="inline-flex items-center gap-1 text-xs font-bold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg">
+                ${item.typology} • ${item.island} (${item.zone})
+              </span>
+              ${isRented
+                ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-rose-800 bg-rose-100 px-2.5 py-1 rounded-lg">Imóvel Alugado</span>`
+                : `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">Disponível</span>`}
+            </div>
             <h3 class="font-display text-xl font-bold text-slate-900 leading-tight">${item.title}</h3>
           </div>
           <button onclick="closePropertyModal()" class="p-2 rounded-xl bg-slate-100 text-slate-600">
@@ -1640,10 +1847,30 @@
           ${(item.amenities || []).map(a => `<span class="text-xs font-medium bg-brand-50 text-brand-800 border border-brand-200 px-2.5 py-1 rounded-lg">${a}</span>`).join('')}
         </div>
 
+        ${isMine ? `
+          <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200 mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-700">Este imóvel é seu:</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="togglePropertyRentedStatus('${item.id}'); closePropertyModal();" class="px-3 py-1.5 rounded-xl ${isRented ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-amber-600 hover:bg-amber-700 text-white'} text-xs font-bold transition">
+                ${isRented ? 'Reverter (Disponível)' : 'Marcar como Alugado'}
+              </button>
+              <button onclick="closePropertyModal(); openEditPropertyModal('${item.id}');" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                Editar
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-slate-100">
-          <a href="https://wa.me/238${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener" class="py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
-            <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp (+238 ${item.whatsapp})
-          </a>
+          ${isRented ? `
+            <div class="py-3 px-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-xs flex items-center justify-center gap-2">
+              <i data-lucide="lock" class="w-4 h-4"></i> Imóvel já foi alugado
+            </div>
+          ` : `
+            <a href="https://wa.me/238${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener" class="py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp (+238 ${item.whatsapp})
+            </a>
+          `}
           <button onclick="openReportModal('${item.id}'); closePropertyModal();" class="py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center gap-2 transition">
             <i data-lucide="flag" class="w-4 h-4"></i> Denunciar Anúncio
           </button>
@@ -1702,7 +1929,7 @@
     }
 
     // =========================================================================
-    // 5. ÁREA 2: PUBLICAR IMÓVEL & COMPRESSÃO DE FOTOGRAFIAS
+    // 5. ÁREA 2: PUBLICAR IMÓVEL, GESTÃO PRÓPRIA (EDITAR, ALUGADO/REVERTER, ELIMINAR)
     // =========================================================================
     function updatePublishZones() {
       const island = document.getElementById('pub-island').value;
@@ -1788,6 +2015,9 @@
       const newProp = {
         id: 'kaz-' + Date.now(),
         landlord_id: currentUser ? currentUser.id : null,
+        owner_email: currentUser ? currentUser.email : '',
+        created_locally: !currentUser,
+        status: 'available',
         title: document.getElementById('pub-title').value.trim(),
         island: document.getElementById('pub-island').value,
         zone: document.getElementById('pub-zone').value.trim(),
@@ -1809,12 +2039,21 @@
         delete dbPayload.id;
         delete dbPayload.palette;
         delete dbPayload.landlord_avatar;
-        const { data, error } = await supabaseClient.from('properties').insert([dbPayload]).select();
+        delete dbPayload.owner_email;
+        delete dbPayload.created_locally;
+        let { data, error } = await supabaseClient.from('properties').insert([dbPayload]).select();
+        if (error) {
+          delete dbPayload.status;
+          const retry = await supabaseClient.from('properties').insert([dbPayload]).select();
+          data = retry.data;
+          error = retry.error;
+        }
         if (!error && data && data[0]) newProp.id = data[0].id;
       }
 
       listings.unshift(newProp);
       persistLocalData();
+      renderMyProperties();
 
       pendingUploadFiles = [];
       document.getElementById('pub-photos-preview').classList.add('hidden');
@@ -1824,7 +2063,326 @@
 
       resetFilters();
       switchView('explore');
-      showToast('Imóvel publicado com sucesso!', 'success');
+      showToast('Imóvel publicado com sucesso! Pode geri-lo em Minha Conta.', 'success');
+    }
+
+    function renderMyProperties() {
+      const container = document.getElementById('my-properties-list');
+      const countEl = document.getElementById('my-properties-count');
+      if (!container) return;
+
+      const myItems = listings.filter(isListingOwnedByCurrentUser);
+      if (countEl) countEl.textContent = myItems.length;
+
+      if (myItems.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-800">Ainda não tem imóveis associados à sua conta</p>
+            <p class="text-xs text-slate-500">
+              ${currentUser
+                ? 'Os imóveis que publicar com esta conta aparecerão aqui para editar, marcar como alugado ou eliminar.'
+                : 'Entre na sua conta acima ou publique um imóvel para gerir os seus anúncios aqui.'}
+            </p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = myItems.map(item => {
+        const isRented = (item.status || 'available') === 'rented';
+        const hasPhoto = item.photos && item.photos.length > 0;
+
+        return `
+          <div class="p-4 rounded-2xl border ${isRented ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-slate-50/60'} flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-16 h-16 rounded-xl overflow-hidden bg-gradient-to-br ${item.palette || 'from-slate-800 to-brand-900'} shrink-0 flex items-center justify-center text-white">
+                ${hasPhoto
+                  ? `<img src="${item.photos[0]}" alt="${item.title}" class="w-full h-full object-cover" />`
+                  : `<i data-lucide="home" class="w-6 h-6 text-brand-300"></i>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  ${isRented
+                    ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">Alugado</span>`
+                    : `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 border border-brand-200">Disponível</span>`}
+                  <span class="text-[10px] font-mono font-bold text-slate-500">${item.id}</span>
+                </div>
+                <h4 class="font-display font-bold text-sm text-slate-900 truncate">${item.title}</h4>
+                <p class="text-xs text-slate-500 truncate">${item.island} • ${item.zone} • ${item.typology}</p>
+                <p class="text-xs font-extrabold text-slate-900 mt-1">${formatCVE(item.price_cve)}<span class="font-normal text-slate-500">/mês</span></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-200/80">
+              <button type="button" onclick="togglePropertyRentedStatus('${item.id}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${isRented
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                : 'bg-amber-500 hover:bg-amber-600 text-white'}">
+                <i data-lucide="${isRented ? 'rotate-ccw' : 'key-round'}" class="w-3.5 h-3.5"></i>
+                <span>${isRented ? 'Reverter (Disponível)' : 'Marcar como Alugado'}</span>
+              </button>
+
+              <button type="button" onclick="openEditPropertyModal('${item.id}')" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>Editar</span>
+              </button>
+
+              <button type="button" onclick="deleteMyProperty('${item.id}')" title="Eliminar imóvel" class="py-2 px-2.5 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Eliminar</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    async function togglePropertyRentedStatus(id) {
+      const idx = listings.findIndex(l => l.id === id);
+      if (idx === -1) return;
+
+      const item = listings[idx];
+      if (!isListingOwnedByCurrentUser(item)) {
+        showToast('Só pode alterar o estado dos imóveis publicados por si.', 'error');
+        return;
+      }
+
+      const currentStatus = item.status || 'available';
+      const nextStatus = currentStatus === 'rented' ? 'available' : 'rented';
+
+      if (supabaseClient && currentUser && item.landlord_id === currentUser.id) {
+        const { error } = await supabaseClient
+          .from('properties')
+          .update({ status: nextStatus })
+          .eq('id', item.id)
+          .eq('landlord_id', currentUser.id);
+        if (error) {
+          console.warn('Aviso ao atualizar status no Supabase:', error.message);
+        }
+      }
+
+      listings[idx] = { ...item, status: nextStatus };
+      persistLocalData();
+      renderListings();
+      renderMyProperties();
+
+      showToast(
+        nextStatus === 'rented'
+          ? 'Imóvel marcado como ALUGADO! Pode reverter a qualquer momento.'
+          : 'Estado revertido: imóvel novamente DISPONÍVEL para arrendar.',
+        'success'
+      );
+    }
+
+    function openEditPropertyModal(id) {
+      const item = listings.find(l => l.id === id);
+      if (!item) return;
+
+      if (!isListingOwnedByCurrentUser(item)) {
+        showToast('Apenas o proprietário que publicou este imóvel pode editá-lo.', 'error');
+        return;
+      }
+
+      document.getElementById('edit-prop-id').value = item.id;
+      document.getElementById('edit-prop-code-label').textContent = `Código: ${item.id}`;
+      document.getElementById('edit-prop-title').value = item.title || '';
+      document.getElementById('edit-prop-island').value = item.island || 'Santiago';
+      document.getElementById('edit-prop-zone').value = item.zone || '';
+      document.getElementById('edit-prop-type').value = item.typology || 'Quarto Individual';
+      document.getElementById('edit-prop-price').value = item.price_cve || 0;
+      document.getElementById('edit-prop-deposit').value = item.deposit_cve || 0;
+      document.getElementById('edit-prop-status').value = item.status || 'available';
+      document.getElementById('edit-prop-landlord').value = item.landlord_name || '';
+      document.getElementById('edit-prop-phone').value = item.whatsapp || '';
+      document.getElementById('edit-prop-desc').value = item.description || '';
+
+      const itemAmenities = item.amenities || [];
+      document.querySelectorAll('.edit-amenity').forEach(cb => {
+        cb.checked = itemAmenities.includes(cb.value);
+      });
+
+      editExistingPhotos = Array.isArray(item.photos) ? [...item.photos] : [];
+      editPendingUploadFiles = [];
+      const fileInput = document.getElementById('edit-photos-input');
+      if (fileInput) fileInput.value = '';
+      renderEditPhotosPreview();
+
+      document.getElementById('edit-property-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEditPropertyModal() {
+      document.getElementById('edit-property-modal').classList.add('hidden');
+      editExistingPhotos = [];
+      editPendingUploadFiles = [];
+    }
+
+    function renderEditPhotosPreview() {
+      const container = document.getElementById('edit-existing-photos');
+      if (!container) return;
+
+      const existingHtml = editExistingPhotos.map((src, idx) => `
+        <div class="relative h-16 rounded-xl overflow-hidden border border-slate-200 group">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeExistingEditPhoto(${idx})" title="Remover foto" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+            ×
+          </button>
+        </div>
+      `).join('');
+
+      const pendingHtml = editPendingUploadFiles.map((f, idx) => `
+        <div class="relative h-16 rounded-xl overflow-hidden border-2 border-brand-400">
+          <img src="${f.dataUrl}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removePendingEditPhoto(${idx})" title="Remover foto" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+            ×
+          </button>
+        </div>
+      `).join('');
+
+      container.innerHTML = existingHtml + pendingHtml;
+    }
+
+    function removeExistingEditPhoto(idx) {
+      editExistingPhotos.splice(idx, 1);
+      renderEditPhotosPreview();
+    }
+
+    function removePendingEditPhoto(idx) {
+      editPendingUploadFiles.splice(idx, 1);
+      renderEditPhotosPreview();
+    }
+
+    async function handleEditPhotoSelection(e) {
+      const remainingSlots = Math.max(0, 4 - (editExistingPhotos.length + editPendingUploadFiles.length));
+      if (remainingSlots === 0) {
+        showToast('Máximo de 4 fotografias por imóvel.', 'error');
+        return;
+      }
+      const files = Array.from(e.target.files).slice(0, remainingSlots);
+      for (const file of files) {
+        const compressed = await compressImageFile(file);
+        editPendingUploadFiles.push(compressed);
+      }
+      renderEditPhotosPreview();
+    }
+
+    async function handleEditPropertySubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-prop-id').value;
+      const idx = listings.findIndex(l => l.id === id);
+      if (idx === -1) return;
+
+      const item = listings[idx];
+      if (!isListingOwnedByCurrentUser(item)) {
+        showToast('Sem permissão para editar este imóvel.', 'error');
+        return;
+      }
+
+      const saveBtn = document.getElementById('edit-prop-save-btn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'A guardar...';
+      }
+
+      try {
+        let finalPhotos = [...editExistingPhotos];
+        if (editPendingUploadFiles.length > 0) {
+          if (supabaseClient && currentUser) {
+            for (let i = 0; i < editPendingUploadFiles.length; i++) {
+              const filePath = `${currentUser.id}/${Date.now()}_edit_${i}.jpg`;
+              const { error } = await supabaseClient.storage
+                .from('property-photos')
+                .upload(filePath, editPendingUploadFiles[i].blob, { contentType: 'image/jpeg' });
+              if (!error) {
+                const { data: pubUrl } = supabaseClient.storage.from('property-photos').getPublicUrl(filePath);
+                if (pubUrl?.publicUrl) finalPhotos.push(pubUrl.publicUrl);
+              } else {
+                finalPhotos.push(editPendingUploadFiles[i].dataUrl);
+              }
+            }
+          } else {
+            finalPhotos.push(...editPendingUploadFiles.map(f => f.dataUrl));
+          }
+        }
+
+        const amenities = Array.from(document.querySelectorAll('.edit-amenity:checked')).map(cb => cb.value);
+        const updatedFields = {
+          title: document.getElementById('edit-prop-title').value.trim(),
+          island: document.getElementById('edit-prop-island').value,
+          zone: document.getElementById('edit-prop-zone').value.trim(),
+          typology: document.getElementById('edit-prop-type').value,
+          price_cve: Number(document.getElementById('edit-prop-price').value),
+          deposit_cve: Number(document.getElementById('edit-prop-deposit').value || 0),
+          status: document.getElementById('edit-prop-status').value,
+          amenities,
+          landlord_name: document.getElementById('edit-prop-landlord').value.trim(),
+          whatsapp: document.getElementById('edit-prop-phone').value.trim(),
+          description: document.getElementById('edit-prop-desc').value.trim(),
+          photos: finalPhotos.slice(0, 4)
+        };
+
+        if (supabaseClient && currentUser && item.landlord_id === currentUser.id) {
+          let { error } = await supabaseClient
+            .from('properties')
+            .update(updatedFields)
+            .eq('id', item.id)
+            .eq('landlord_id', currentUser.id);
+          if (error) {
+            const withoutStatus = { ...updatedFields };
+            delete withoutStatus.status;
+            await supabaseClient
+              .from('properties')
+              .update(withoutStatus)
+              .eq('id', item.id)
+              .eq('landlord_id', currentUser.id);
+          }
+        }
+
+        listings[idx] = { ...item, ...updatedFields };
+        persistLocalData();
+        renderListings();
+        renderMyProperties();
+        closeEditPropertyModal();
+        showToast('Informações do imóvel atualizadas com sucesso!', 'success');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i data-lucide="save" class="w-3.5 h-3.5"></i> Guardar Alterações';
+        }
+        lucide.createIcons();
+      }
+    }
+
+    async function deleteMyProperty(id) {
+      const idx = listings.findIndex(l => l.id === id);
+      if (idx === -1) return;
+
+      const item = listings[idx];
+      if (!isListingOwnedByCurrentUser(item)) {
+        showToast('Só pode eliminar imóveis publicados por si.', 'error');
+        return;
+      }
+
+      const confirmed = window.confirm(`Tem a certeza que pretende eliminar o imóvel "${item.title}"? Esta ação não pode ser desfeita.`);
+      if (!confirmed) return;
+
+      if (supabaseClient && currentUser && item.landlord_id === currentUser.id) {
+        const { error } = await supabaseClient
+          .from('properties')
+          .delete()
+          .eq('id', item.id)
+          .eq('landlord_id', currentUser.id);
+        if (error) {
+          showToast('Erro ao eliminar na base de dados: ' + error.message, 'error');
+          return;
+        }
+      }
+
+      listings.splice(idx, 1);
+      persistLocalData();
+      renderListings();
+      renderMyProperties();
+      showToast('Imóvel eliminado com sucesso.', 'success');
     }
 
     // =========================================================================
@@ -1960,7 +2518,7 @@
     // =========================================================================
     // 7. ÁREA 4: RECIBOS DIGITAIS, CÓDIGO DA CASA & VALIDADOR PÚBLICO
     // =========================================================================
-    let propertyChallenge = null; // { propertyCode, propertyId, propertyTitle, ownerEmail, otpCode, verified }
+    let propertyChallenge = null;
 
     function switchReceiptTab(tab) {
       ['issue', 'ledger', 'verify'].forEach(t => {
@@ -2140,7 +2698,6 @@
         verified: false
       };
 
-      // Preenche automaticamente os dados do imóvel/senhorio quando o código é válido
       const propField = document.getElementById('rec-property');
       if (propField && !propField.value.trim()) {
         propField.value = `${prop.title} — ${prop.zone}, ${prop.island}`;
@@ -2289,7 +2846,6 @@
 
           let { data, error } = await supabaseClient.from('receipts').insert([fullDbRow]).select();
           if (error) {
-            // Fallback caso a tabela receipts não tenha colunas extras opcionais
             const minimalRow = {
               issuer_id: payload.issuer_id,
               landlord_name: payload.landlord_name,
@@ -2660,6 +3216,7 @@
         }
         await syncFromSupabase();
         renderListings();
+        renderMyProperties();
         renderLeases();
         renderReceiptsLedger();
       } else if (fallbackFullName) {
@@ -2685,6 +3242,8 @@
       document.getElementById('auth-status-badge').className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-100 text-brand-800';
       document.getElementById('auth-status-badge').textContent = 'E-mail Validado';
       updateReceiptIssuerGateUI();
+      renderListings();
+      renderMyProperties();
     }
 
     async function handleAuthSubmit(e) {
@@ -2826,6 +3385,8 @@
       document.getElementById('auth-status-badge').className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
       document.getElementById('auth-status-badge').textContent = 'Visitante';
       updateReceiptIssuerGateUI();
+      renderListings();
+      renderMyProperties();
       showToast('Sessão terminada.', 'success');
     }
 
@@ -3069,6 +3630,7 @@
         });
         persistLocalData();
         renderListings();
+        renderMyProperties();
 
         pendingAvatarData = null;
         pendingVerificationDoc = null;
@@ -3101,6 +3663,7 @@
         await checkSupabaseSession();
         await syncFromSupabase();
         renderListings();
+        renderMyProperties();
         renderLeases();
         renderReceiptsLedger();
         showToast('Ligado ao Supabase com sucesso!', 'success');
@@ -3115,11 +3678,6 @@
       supabaseClient = null;
       updateConnectionUI(false);
       showToast('Configuração Supabase removida. Voltou ao Modo Demo Local.', 'success');
-    }
-
-    function copySetupSQL() {
-      const sqlHint = `-- Execute o ficheiro supabase_setup.sql fornecido no SQL Editor do seu projeto Supabase para criar as tabelas profiles, properties, leases, receipts, reports, o bucket property-photos e a assinatura HMAC-SHA256.`;
-      copyText(sqlHint, 'Instrução SQL copiada! Use o ficheiro supabase_setup.sql gerado ao lado.');
     }
 
     // =========================================================================
